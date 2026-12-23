@@ -1,7 +1,7 @@
 #include <cstring>
 #include <iostream>
 #include <string>
-#include "Lexer/Lexer.hpp"
+#include "Lexer/src/Lexer.hpp"
 
 
 int parseInput(int argc, char* argv[],char& result){

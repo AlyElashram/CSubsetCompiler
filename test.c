@@ -1,3 +1,3 @@
 int main(){
-   123bar;
+    int 123bar;
 }
