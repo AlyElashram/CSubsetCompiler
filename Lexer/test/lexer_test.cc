@@ -80,6 +80,14 @@ TEST_F(TestLexer, IdentifiesMainPosition) {
     ASSERT_EQ(tokenList.at(1).end, 7);
 }
 
+TEST_F(TestLexer, ConsumesSpacing) {
+    // Consuming a space , \t and a space should increment
+    // the current position by 4 (3 spaces + end of last token).
+    // Meaning the start of the next token = end of last token + 4
+    const std::vector<Token>& tokenList = lex.getTokenList();
+    ASSERT_EQ(tokenList.at(2).start, tokenList.at(1).end + 4);
+}
+
 TEST_F(TestLexer, IdentifiesReturnPosition) {
     const std::vector<Token>& tokenList = lex.getTokenList();
     ASSERT_EQ(tokenList.at(2).start, 11);
@@ -98,7 +106,8 @@ TEST_F(TestLexer, IdentifiesDoublePosition) {
     ASSERT_EQ(tokenList.at(4).end, 30);
 }
 
-TEST_F(TestLexer, IdentifiesDoubleLine) {
+TEST_F(TestLexer, IdentifiesLineIncrement) {
+    // Fetch the double token , and check it's line is 1 and not 0
     const std::vector<Token>& tokenList = lex.getTokenList();
     ASSERT_EQ(tokenList.at(4).line, 1);
 }
