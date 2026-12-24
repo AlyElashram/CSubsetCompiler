@@ -32,6 +32,7 @@ class Lexer {
     void createIdentifier();
     void createPunct();
     void consumeSpace();
+    void createErrorToken();
 
     public :
     Lexer(const std::string sourceCode);
