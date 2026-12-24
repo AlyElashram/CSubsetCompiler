@@ -34,7 +34,7 @@ class Lexer {
     void consumeSpace();
 
     public :
-    Lexer(const std::string& path);
+    Lexer(const std::string sourceCode);
     // ifstreams automatically close out themselves, so
     // no need for a destructor here.
     ~Lexer() = default;

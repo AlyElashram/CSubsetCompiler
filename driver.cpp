@@ -2,6 +2,7 @@
 #include <iostream>
 #include <string>
 #include "Lexer/src/Lexer.hpp"
+#include<fstream>
 
 
 int parseInput(int argc, char* argv[],char& result){
@@ -13,13 +14,11 @@ int parseInput(int argc, char* argv[],char& result){
             return 0;
     }
     else if(argc == 2){
-        std::string path_to_program = argv[1];
         std::cout << "Starting entire compilation pipeline" << std::endl;
         result = 4;
         return 0;
     }
     else if (argc==3){
-        std::string path_to_program = argv[1];
         if(!strcmp(argv[2],"--lex")){
         std::cout << "Starting lexing only" << std::endl;
         result = 1;
@@ -57,7 +56,12 @@ int main(int argc , char* argv []){
     }
     if (pipeline & 1) {
         // Run the lexer only.
-         Lexer lexer(argv[1]);
+        std::ifstream inputStream{argv[1]};
+        if (!inputStream.is_open()) {
+            throw std::runtime_error("Failed to open source file");
+        }
+        Lexer lexer{std::string(std::istreambuf_iterator<char>(inputStream),
+                     std::istreambuf_iterator<char>())};
          lexer.Tokenize();
          lexer.printTokenList();
 //        std::vector<Token>& tokens = lexer.getTokenList();

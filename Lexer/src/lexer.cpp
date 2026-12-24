@@ -2,16 +2,8 @@
 #include "CharFlags.hpp"
 #include "TokenType.hpp"
 #include <cctype>
-#include <fstream>
-#include <stdexcept>
 
-Lexer::Lexer(const std::string& sourceFilePath) {
-    std::ifstream inputStream{sourceFilePath};
-    if (!inputStream.is_open()) {
-        throw std::runtime_error("Failed to open source file");
-    }
-    input.assign(std::istreambuf_iterator<char>(inputStream),
-                 std::istreambuf_iterator<char>());
+Lexer::Lexer(std::string sourceCode): input(std::move(sourceCode)) {
     buffer_start = currPos = token_start = input.data();
     buffer_end = buffer_start + input.size();
     line = 0;
