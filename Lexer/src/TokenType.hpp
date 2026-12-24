@@ -1,5 +1,6 @@
 #ifndef TOKENTYPE_H
 #define TOKENTYPE_H
+namespace tok{
 enum TokenType {
     kw_void,
     kw_main,
@@ -16,4 +17,5 @@ enum TokenType {
     eof,
     error
 };
+}
 #endif

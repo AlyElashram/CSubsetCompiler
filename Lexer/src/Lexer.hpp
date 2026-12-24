@@ -12,10 +12,10 @@ class Lexer {
     // stores all the reserved keywords and their tokenType for now
     // We try to mimic Clang's identifier info table , but we
     // don't have a use for meta data at the moment.
-    std::unordered_map<std::string, TokenType> identifierInfo = {
-        {"int", TokenType::kw_int},       {"double", TokenType::kw_double},
-        {"return", TokenType::kw_return}, {"main", TokenType::kw_main},
-        {"void", TokenType::kw_void},
+    std::unordered_map<std::string, tok::TokenType> identifierInfo = {
+        {"int", tok::TokenType::kw_int},       {"double", tok::TokenType::kw_double},
+        {"return", tok::TokenType::kw_return}, {"main", tok::TokenType::kw_main},
+        {"void", tok::TokenType::kw_void},
     };
     std::array<uint8_t,256> charInfoTable{};
     std::string input;
