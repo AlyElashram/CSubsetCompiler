@@ -16,7 +16,7 @@ void Lexer::createConstant() {
     // Consumed till a proper word boundary so it's fine to emit here
     if((charInfoTable[static_cast<uint8_t>(*currPos)] & (CF_SPACE | CF_PUNCT | CF_EOF) ) != 0)
     tokenList.push_back(Token(token_start - buffer_start,
-                              currPos - buffer_start - 1, constant, line));
+                              currPos - buffer_start - 1, tok::constant, line));
     // did not find a proper word boundary
     // ex: 123Foo so we consume anything that's glued here to the constant
     // and then return that entire lexeme in an error token.
@@ -26,29 +26,29 @@ void Lexer::createConstant() {
             currPos++;
 
         tokenList.push_back(Token(token_start - buffer_start,
-                                  currPos - buffer_start - 1 ,error,line));
+                                  currPos - buffer_start - 1 ,tok::error,line));
     }
 }
 
 void Lexer::createPunct() {
     // default to avoid garbage values.
-    TokenType tok{kw_void};
+    tok::TokenType tok{tok::kw_void};
     while ((charInfoTable[static_cast<uint8_t>(*currPos)] & CF_PUNCT) != 0) {
         switch (*currPos) {
         case '(':
-            tok = left_paren;
+            tok = tok::left_paren;
             break;
         case ')':
-            tok = right_paren;
+            tok = tok::right_paren;
             break;
         case '{':
-            tok = left_brace;
+            tok = tok::left_brace;
             break;
         case '}':
-            tok = right_brace;
+            tok = tok::right_brace;
             break;
         case ';':
-            tok = semi_colon;
+            tok = tok::semi_colon;
             break;
         }
         tokenList.push_back(Token(token_start - buffer_start,
@@ -69,7 +69,7 @@ void Lexer::createIdentifier() {
 
     typeIterator == identifierInfo.end()
         ? tokenList.push_back(Token(token_start - buffer_start,
-                                    currPos - buffer_start - 1, identifier,
+                                    currPos - buffer_start - 1, tok::identifier,
                                     line))
         : tokenList.push_back(Token(token_start - buffer_start,
                                     currPos - buffer_start - 1,
@@ -121,7 +121,7 @@ void Lexer::Tokenize() {
             break;
         case CF_EOF:
             tokenList.push_back(Token(buffer_end - buffer_start,
-                                      buffer_end - buffer_start, eof, line));
+                                      buffer_end - buffer_start, tok::eof, line));
             break;
         }
     }
