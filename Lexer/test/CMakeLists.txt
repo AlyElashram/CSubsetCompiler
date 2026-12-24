@@ -1,4 +1,4 @@
-ADD_EXECUTABLE(lexer_testing hello_test.cc)
+ADD_EXECUTABLE(lexer_testing lexer_test.cc)
 
 TARGET_LINK_LIBRARIES(
 lexer_testing
