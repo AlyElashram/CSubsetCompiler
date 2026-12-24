@@ -18,15 +18,12 @@ void Lexer::createConstant() {
     tokenList.push_back(Token(token_start - buffer_start,
                               currPos - buffer_start - 1, tok::constant, line));
     // did not find a proper word boundary
-    // ex: 123Foo so we consume anything that's glued here to the constant
+    // ex: 123$Foo$ so we consume anything that's glued here to the constant
     // and then return that entire lexeme in an error token.
     else {
-        // consume all glued characters.
-        while((charInfoTable[static_cast<uint8_t>(*currPos)] & (CF_ALPHA | CF_DIGIT) ) != 0)
-            currPos++;
-
-        tokenList.push_back(Token(token_start - buffer_start,
-                                  currPos - buffer_start - 1 ,tok::error,line));
+        // consume all glued characters until a proper word boundary.
+        createErrorToken();
+        return;
     }
 }
 
@@ -59,14 +56,23 @@ void Lexer::createPunct() {
     }
 }
 void Lexer::createIdentifier() {
-    while ((charInfoTable[static_cast<uint8_t>(*currPos)] & CF_ALPHA) != 0) {
+    while ((charInfoTable[static_cast<uint8_t>(*currPos)] & (CF_ALPHA|CF_DIGIT)) != 0) {
         currPos++;
     }
 
+
+    // Didn't end on a proper word boundary
+    // which means we found a non identifiable character.
+     if((charInfoTable[static_cast<uint8_t>(*currPos)] & (CF_SPACE | CF_PUNCT | CF_EOF) ) == 0){
+         createErrorToken();
+         return;
+     }
     std::string sbstr =
         input.substr(token_start - buffer_start, currPos - token_start);
     auto typeIterator = identifierInfo.find(sbstr);
 
+    // this token is a keyword if it's found in the identifier map
+    // else it's just an identifier.
     typeIterator == identifierInfo.end()
         ? tokenList.push_back(Token(token_start - buffer_start,
                                     currPos - buffer_start - 1, tok::identifier,
@@ -83,6 +89,15 @@ void Lexer::consumeSpace() {
         currPos++;
     }
 }
+
+void Lexer::createErrorToken(){
+    //Met an unidentified char , consume till word boundary
+    while( ((static_cast<uint8_t>(charInfoTable[*currPos])) & (CF_SPACE | CF_PUNCT | CF_EOF)) == 0){
+        currPos++;
+    }
+    tokenList.push_back(Token(token_start - buffer_start,
+                                currPos - buffer_start - 1,tok::error,line));
+}
 constexpr std::array<uint8_t, 256> Lexer::buildCharInfoTable() {
     for (uint8_t c = 'a'; c <= 'z'; c++) {
         charInfoTable[c] = CF_ALPHA;
@@ -90,6 +105,7 @@ constexpr std::array<uint8_t, 256> Lexer::buildCharInfoTable() {
     for (uint8_t c = 'A'; c <= 'Z'; c++) {
         charInfoTable[c] = CF_ALPHA;
     }
+    charInfoTable['_'] = CF_ALPHA;
     for (uint8_t c = '0'; c <= '9'; c++) {
         charInfoTable[c] = CF_DIGIT;
     }
@@ -119,12 +135,13 @@ void Lexer::Tokenize() {
         case CF_PUNCT:
             createPunct();
             break;
-        case CF_EOF:
-            tokenList.push_back(Token(buffer_end - buffer_start,
-                                      buffer_end - buffer_start, tok::eof, line));
+        default:
+            createErrorToken();
             break;
         }
     }
+        tokenList.push_back(Token(buffer_end - buffer_start,
+                                  buffer_end - buffer_start, tok::eof, line));
 }
 
 void Lexer::printTokenList() {
